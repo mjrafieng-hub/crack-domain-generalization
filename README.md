@@ -1,6 +1,3 @@
-## `README.md`
-
-```markdown
 # Cross-Dataset Crack Detection with Domain Generalization
 
 ## Overview
@@ -72,7 +69,9 @@ The current PyTorch installation is CPU-only and is intended for local developme
 Clone the repository and enter the project directory:
 
 ```bash
-git clone <repository-url>
+git clone <  git clone https://github.com/mjrafieng-hub/crack-domain-generalization.git
+  
+>
 cd crack-domain-generalization
 ```
 
