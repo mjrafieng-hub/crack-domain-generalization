@@ -1,49 +1,49 @@
-import argparse  # برای خواندن آرگومان‌های خط فرمان (مثل مسیر فایل config)
-import random    # کتابخانه استاندارد پایتون برای تولید اعداد تصادفی
-import sys       # برای خواندن نسخه دقیق پایتون
-from pathlib import Path  # برای کار استاندارد و امن با مسیر فایل‌ها
+import argparse
+import random
+import sys
+from pathlib import Path
 
-import numpy as np  # کتابخانه محاسبات ماتریسی
-import torch        # فریم‌ورک یادگیری عمیق (PyTorch)
-import yaml         # برای خواندن فایل تنظیمات YAML
+import numpy as np
+import torch
+import yaml
 
 
 def set_seed(seed: int) -> None:
-    """ثابت کردن بذر تصادفی در تمام کتابخانه‌های اصلی برای بازتولیدپذیری."""
-    random.seed(seed)            # ثابت کردن تصادفی‌سازی پایتون
-    np.random.seed(seed)         # ثابت کردن تصادفی‌سازی NumPy
-    torch.manual_seed(seed)      # ثابت کردن تصادفی‌سازی PyTorch روی CPU
+    """Fix random seeds across Python, NumPy, and PyTorch for reproducibility."""
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
     if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)  # ثابت کردن روی GPU (در صورت وجود)
+        torch.cuda.manual_seed_all(seed)
 
 
 def main() -> None:
-    # تعریف آرگومان --config تا هیچ مسیر ثابتی (hardcode) در کد نباشد
-    parser = argparse.ArgumentParser(description="بررسی محیط و بازتولیدپذیری پروژه")
+    # Parse config path from CLI to avoid hardcoded file paths
+    parser = argparse.ArgumentParser(description="Environment and reproducibility check")
     parser.add_argument(
         "--config",
         type=Path,
         default=Path("configs/default.yaml"),
-        help="مسیر فایل تنظیمات YAML",
+        help="Path to YAML configuration file",
     )
     args = parser.parse_args()
 
-    # خواندن فایل YAML
+    # Load YAML config as a Python dictionary
     with args.config.open("r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
 
-    # استخراج seed و تنظیم آن
+    # Read and apply random seed
     seed = int(cfg["project"]["seed"])
     set_seed(seed)
 
-    # تشخیص خودکار دستگاه پردازشی (GPU در صورت وجود، وگرنه CPU)
+    # Resolve compute device (GPU if available, otherwise CPU)
     cuda_ok = torch.cuda.is_available()
     if cfg.get("device", "auto") == "auto":
         active_device = "cuda" if cuda_ok else "cpu"
     else:
         active_device = cfg["device"]
 
-    # چاپ گزارش خلاصه محیط
+    # Print diagnostic summary
     print("=" * 45)
     print("  Environment Report — crack-domain-gen (P0)")
     print("=" * 45)
@@ -57,3 +57,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+EOF
